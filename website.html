@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>GT Form Wheels | Premium Alloys</title>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#wheels">Wheels</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Booking</a></li>
+                <li><a href="/admin" class="admin-link-btn">Admin Panel</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home / Welcome Section -->
+        <section id="home">
+            <div class="home-info">
+                <h1>Welcome to GT Form Wheels</h1>
+                <p>GT Form Wheels is a performance alloy wheel brand known for combining stylish designs with durability
+                    and lightweight engineering for cars and SUVs. The company focuses on producing high-quality
+                    flow-formed aluminum wheels that improve both vehicle appearance and driving performance. GT Form
+                    Wheels offers a variety of finishes and fitments suitable for luxury, sports, and standard vehicles.
+                    Their products are manufactured in advanced facilities and are tested to meet international safety
+                    standards such as VIA and JWL certifications.</p>
+                <ul>
+                    <li>Reduced turbo lag for faster acceleration</li>
+                    <li>Better power delivery at low and high RPM</li>
+                    <li>Improved fuel efficiency</li>
+                    <li>Higher torque with smaller engine size</li>
+                    <li>Smoother throttle response</li>
+                    <li>Better overtaking performance</li>
+                    <li>Enhanced engine efficiency</li>
+                    <li>Reduced exhaust emissions</li>
+                    <li>Improved riding experience</li>
+                </ul>
+            </div>
+            <div class="img-container">
+                <img src="https://cdn-s3.autocarindia.com/RoyalEnfield/Continental-GT-650/_AAB9339.JPG?w=728&q=75"
+                    alt="GT Form wheels display on Continental GT">
+            </div>
+        </section>
+
+        <!-- Wheels Showcase (Fetched dynamically from MySQL) -->
+        <section id="wheels" class="wheels-section">
+            <h2>Premium Alloy Wheels Catalog</h2>
+            <p style="color: var(--text-gray); max-width: 650px; margin: -15px auto 30px auto; text-align: center;">
+                Discover our line of flow-formed alloy wheels engineered to enhance style and driving dynamics.
+                Real-time specifications synced from our database server.
+            </p>
+            <div class="wheels-grid" id="wheelsGrid">
+                <!-- Dynamic cards will load here -->
+                <p style="color: var(--text-muted); text-align: center; grid-column: 1/-1;">Loading wheels catalogue
+                    from MySQL database...</p>
+            </div>
+        </section>
+
+        <!-- Services (Fetched dynamically from MySQL) -->
+        <section id="services">
+            <h2>Our Specialized Services</h2>
+            <div class="services-grid" id="servicesGrid">
+                <!-- Dynamic services loaded from MySQL -->
+                <p style="color: var(--text-muted); text-align: center; grid-column: 1/-1;">Loading services info from
+                    MySQL...</p>
+            </div>
+        </section>
+
+        <!-- About & Contact Details (Fetched dynamically from MySQL) -->
+        <section id="about">
+            <h2>Office & About Information</h2>
+            <p style="color: var(--text-gray); margin-bottom: 30px; text-align: center;">
+                We are dedicated to providing excellent performance upgrades and customer service.
+            </p>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>✉ Support Email</h3>
+                    <p id="supportEmail"><a href="mailto:support@foodinfoexample.com">support@foodinfoexample.com</a>
+                    </p>
+                </div>
+                <div class="info-card">
+                    <h3>📍 Headquarters</h3>
+                    <p id="headquarters">123 Wheels Lane, Wellness City</p>
+                </div>
+                <div class="info-card">
+                    <h3>📞 Support Hotline</h3>
+                    <p><a id="hotline" href="tel:+12025550199">(202) 555-0199</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Registration Form Section -->
+        <section id="contact" class="section">
+            <h2>Register Your Interest</h2>
+            <p style="color: var(--text-gray); max-width: 500px; margin-bottom: 20px; text-align: center;">
+                Sign up to book fitment consultations, receive updates on new arrivals, and claim special pricing on
+                alloy packages.
+            </p>
+            <div class="form-wrapper">
+                <input type="text" id="userName" placeholder="Your Name" required>
+                <input type="email" id="userEmail" placeholder="Email Address" required>
+                <input type="text" id="userPhone" placeholder="Phone Number" required>
+                <input type="password" id="userPass" placeholder="Choose Password (min. 6 chars)" required>
+                <button onclick="registerAndWhatsApp()">Register Now</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 GT Form Wheels. Performance Engineered Alloys. Database-connected platform.</p>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer"></div>
+
+    <script>
+        // Fetch and load database content on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadWheels();
+            loadServices();
+            loadContactInfo();
+        });
+
+        // Toast alert helper for premium UI notifications
+        function showToast(title, message, isError = false) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `custom-alert ${isError ? 'error' : ''}`;
+            toast.innerHTML = `
+                <h4>${title}</h4>
+                <p>${message}</p>
+            `;
+            container.appendChild(toast);
+
+            // Auto fadeout after 4 seconds
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.5s ease';
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+
+        // Fetch wheels catalog from MySQL API
+        async function loadWheels() {
+            try {
+                const response = await fetch('/api/wheels');
+                if (!response.ok) throw new Error('Failed to load wheels');
+                const wheels = await response.json();
+
+                const grid = document.getElementById('wheelsGrid');
+                grid.innerHTML = '';
+
+                if (wheels.length === 0) {
+                    grid.innerHTML = '<p style="color: var(--text-muted); text-align: center; grid-column: 1/-1;">No wheels found in database.</p>';
+                    return;
+                }
+
+                wheels.forEach(wheel => {
+                    const card = document.createElement('div');
+                    card.className = 'wheel-card';
+                    card.innerHTML = `
+                        <div class="wheel-img-wrapper">
+                            <img src="${wheel.image_url}" alt="${wheel.name}">
+                            <span class="wheel-cat">${wheel.category}</span>
+                        </div>
+                        <div class="wheel-body">
+                            <h3>${wheel.name}</h3>
+                            <p>${wheel.description || 'Premium alloy wheel with custom styling and lightweight design.'}</p>
+                            <ul class="wheel-specs">
+                                <li><strong>Sizes:</strong> ${wheel.size || '18", 19", 20"'}</li>
+                                <li><strong>Finishes:</strong> ${wheel.finishes || 'Matte Black'}</li>
+                            </ul>
+                            <div class="wheel-footer">
+                                <div class="wheel-price">$${wheel.price.toFixed(2)}<span> / ea</span></div>
+                                <a href="#contact" class="wheel-btn" onclick="prefillInterest('${wheel.name}')">Enquire</a>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                document.getElementById('wheelsGrid').innerHTML = '<p style="color: #ef4444; text-align: center; grid-column: 1/-1;">Failed to connect to MySQL database.</p>';
+            }
+        }
+
+        // Fetch services from MySQL API
+        async function loadServices() {
+            try {
+                const response = await fetch('/api/services');
+                if (!response.ok) throw new Error('Failed to load services');
+                const services = await response.json();
+
+                const grid = document.getElementById('servicesGrid');
+                grid.innerHTML = '';
+
+                services.forEach(service => {
+                    const card = document.createElement('div');
+                    card.className = 'service-card';
+                    card.innerHTML = `
+                        <div class="service-icon">${service.icon || '🛠️'}</div>
+                        <h3>${service.title}</h3>
+                        <p>${service.description}</p>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                document.getElementById('servicesGrid').innerHTML = '<p style="color: #ef4444; text-align: center; grid-column: 1/-1;">Failed to connect to database.</p>';
+            }
+        }
+
+        // Fetch contact meta values from MySQL API
+        async function loadContactInfo() {
+            try {
+                const response = await fetch('/api/contact');
+                if (!response.ok) throw new Error('Failed to load contact info');
+                const contact = await response.json();
+
+                if (contact.support_email) {
+                    document.getElementById('supportEmail').innerHTML = `<a href="mailto:${contact.support_email}">${contact.support_email}</a>`;
+                }
+                if (contact.office_address) {
+                    document.getElementById('headquarters').innerText = contact.office_address;
+                }
+                if (contact.phone) {
+                    const hotline = document.getElementById('hotline');
+                    hotline.href = `tel:${contact.phone}`;
+                    hotline.innerText = contact.phone;
+                }
+            } catch (error) {
+                console.error('Error loading contact info:', error);
+            }
+        }
+
+        // Auto pre-fill interest when clicking "Enquire" on a wheel card
+        function prefillInterest(wheelName) {
+            document.getElementById('userName').focus();
+            showToast("Wheel Selected", `Prefilled interest for ${wheelName}. Register below to book a consultation.`, false);
+        }
+
+        // Register user in MySQL first, then redirect to WhatsApp
+        async function registerAndWhatsApp() {
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const pass = document.getElementById('userPass').value.trim();
+
+            if (!name || !email || !phone || !pass) {
+                showToast("Required Fields", "Please fill in all registration fields.", true);
+                return;
+            }
+
+            if (pass.length < 6) {
+                showToast("Password Weak", "Password must be at least 6 characters.", true);
+                return;
+            }
+
+            try {
+                // Submit payload to Flask API database backend
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userName: name, userEmail: email, userPhone: phone, userPass: pass })
+                });
+
+                const resultText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(resultText);
+                } catch (e) {
+                    result = { error: resultText };
+                }
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Server error occurred');
+                }
+
+                // Show success toast
+                showToast("Success", "Registered in database successfully!", false);
+
+                // Clear fields
+                document.getElementById('userName').value = '';
+                document.getElementById('userEmail').value = '';
+                document.getElementById('userPhone').value = '';
+                document.getElementById('userPass').value = '';
+
+                // Open WhatsApp confirmation window as backup
+                const message = `GT Form Registration Confirmation:%0AName: ${name}%0AEmail: ${email}%0APhone: ${phone}`;
+                window.open(`https://wa.me/9209484116?text=${message}`, '_blank');
+
+            } catch (error) {
+                showToast("Registration Failed", error.message, true);
+            }
+        }
+    </script>
+</body>
+
+</html>
